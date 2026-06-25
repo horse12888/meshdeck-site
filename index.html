@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MeshDeck — chat offline, cifrata, senza tracce</title>
+<meta name="description" content="La chat che funziona senza internet e senza account. Crittografia reale, compatibile bitchat. Nascondi file cifrati nelle foto. Cyberpunk." />
+<!-- Open Graph (anteprima social) -->
+<meta property="og:title" content="MeshDeck — chat offline, cifrata, senza tracce" />
+<meta property="og:description" content="Niente internet. Niente account. Niente tracce. Cyberpunk. Compatibile bitchat." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080203; --bg2:#140405; --panel:#160506;
+    --red:#FF2E3E; --redBr:#FF5C66; --redDeep:#5E141A;
+    --teal:#43F0FF; --tealDim:#1F8C98;
+    --ink:#FFE3E3; --inkDim:#D09A9A; --good:#4DFFB0; --warn:#FFB454;
+    --disp:'Orbitron',sans-serif; --mono:'Share Tech Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%, #1a0608 0%, var(--bg) 60%);
+    color:var(--ink); font-family:var(--mono); line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* scanline overlay */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 22px}
+  a{color:var(--teal); text-decoration:none}
+  h1,h2,h3{font-family:var(--disp); letter-spacing:.06em; line-height:1.15}
+  .tag{font-family:var(--mono); color:var(--redDim,#B8252E); letter-spacing:.3em; font-size:12px; text-transform:uppercase}
+
+  /* top bar */
+  header{position:sticky; top:0; z-index:40; backdrop-filter:blur(6px);
+    background:linear-gradient(180deg, rgba(8,2,3,.92), rgba(8,2,3,.55)); border-bottom:1px solid var(--redDeep)}
+  .nav{display:flex; align-items:center; justify-content:space-between; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:900; letter-spacing:.22em; color:var(--teal)}
+  .brand svg{width:30px; height:30px}
+  .nav a.cta{border:1px solid var(--red); color:var(--redBr); padding:9px 16px; font-family:var(--disp); font-size:12px; letter-spacing:.15em}
+  .nav a.cta:hover{background:rgba(255,46,62,.14)}
+
+  /* hero */
+  .hero{padding:74px 0 56px; text-align:center}
+  .emblem{width:128px; height:128px; margin:0 auto 18px; filter:drop-shadow(0 0 22px rgba(255,46,62,.45))}
+  .hero h1{font-size:clamp(40px,9vw,86px); color:var(--teal); letter-spacing:.18em;
+    text-shadow:0 0 30px rgba(67,240,255,.25)}
+  .hero .sub{margin-top:14px; font-size:clamp(15px,2.4vw,20px); color:var(--ink)}
+  .hero .sub b{color:var(--redBr)}
+  .hooks{margin:26px auto 0; max-width:680px; display:flex; flex-direction:column; gap:8px; color:var(--inkDim); font-size:14px}
+  .hooks span::before{content:"> "; color:var(--red)}
+  .btns{margin-top:34px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{font-family:var(--disp); letter-spacing:.14em; font-size:14px; padding:15px 26px; border:1px solid var(--red); color:var(--redBr); background:rgba(255,46,62,.10); transition:.15s}
+  .btn:hover{background:rgba(255,46,62,.22); box-shadow:0 0 18px rgba(255,46,62,.3)}
+  .btn.primary{background:var(--red); color:#180000; border-color:var(--red)}
+  .btn.primary:hover{background:var(--redBr)}
+  .btn.ghost{border-color:var(--tealDim); color:var(--teal); background:transparent}
+  .note{margin-top:14px; font-size:12px; color:var(--inkDim)}
+
+  /* status strip */
+  .strip{border-top:1px solid var(--redDeep); border-bottom:1px solid var(--redDeep); background:var(--bg2)}
+  .strip .wrap{display:flex; gap:26px; flex-wrap:wrap; justify-content:center; padding:14px 22px; font-size:12px; color:var(--inkDim); letter-spacing:.12em}
+  .strip b{color:var(--good)}
+
+  /* sections */
+  section{padding:64px 0}
+  .eyebrow{color:var(--teal); font-family:var(--disp); font-size:12px; letter-spacing:.3em; margin-bottom:10px}
+  .h2{font-size:clamp(24px,4.6vw,38px); color:var(--ink); margin-bottom:8px}
+  .lead{color:var(--inkDim); max-width:640px; margin-bottom:30px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px}
+  .card{border:1px solid var(--redDeep); background:linear-gradient(160deg, var(--panel), #0d0304); padding:22px; position:relative}
+  .card::before{content:""; position:absolute; top:0; left:0; width:34px; height:2px; background:var(--red)}
+  .card h3{font-size:17px; color:var(--teal); letter-spacing:.08em; margin-bottom:8px}
+  .card p{color:var(--inkDim); font-size:14px}
+  .card .ic{font-size:22px; margin-bottom:10px; color:var(--redBr)}
+
+  /* steps */
+  .steps{counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px}
+  .step{border-left:2px solid var(--red); padding:6px 0 6px 18px}
+  .step::before{counter-increment:s; content:"0" counter(s); font-family:var(--disp); color:var(--red); font-size:22px; display:block}
+  .step h3{font-size:15px; color:var(--ink); margin:4px 0}
+  .step p{color:var(--inkDim); font-size:13px}
+
+  /* faq */
+  details{border:1px solid var(--redDeep); background:var(--panel); padding:16px 18px; margin-bottom:10px}
+  summary{cursor:pointer; color:var(--ink); font-family:var(--disp); font-size:14px; letter-spacing:.05em}
+  details p{color:var(--inkDim); margin-top:10px; font-size:14px}
+
+  /* cta band */
+  .band{text-align:center; border:1px solid var(--red); background:rgba(255,46,62,.06); padding:46px 22px}
+  .band h2{font-size:clamp(22px,4vw,34px); color:var(--teal)}
+  .band p{color:var(--inkDim); margin:10px 0 24px}
+
+  footer{border-top:1px solid var(--redDeep); padding:30px 0; color:var(--inkDim); font-size:12px; text-align:center}
+  footer a{color:var(--inkDim)} footer a:hover{color:var(--teal)}
+  .disclaimer{max-width:720px; margin:14px auto 0; font-size:11px; color:#7a4a4a}
+</style>
+</head>
+<body>
+
+<!-- emblem SVG (mascherina samurai stilizzata) -->
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--red)">
+        <path d="M20 22 L14 8 M44 22 L50 8" stroke-linecap="round"/>
+        <path d="M16 26 a16 14 0 0 1 32 0 v6 a16 18 0 0 1 -32 0 z"/>
+        <path d="M24 30 l6 4 M40 30 l-6 4" stroke="var(--teal)"/>
+        <path d="M26 42 v6 M32 42 v7 M38 42 v6" stroke-linecap="round"/>
+      </svg>
+      MESHDECK<sup style="font-size:.5em;letter-spacing:0">™</sup>
+    </div>
+    <a class="cta" href="#download">SCARICA</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="var(--red)" stroke-width="2.4">
+      <path d="M18 22 L11 6 M46 22 L53 6" stroke-linecap="round"/>
+      <path d="M14 26 a18 15 0 0 1 36 0 v6 a18 20 0 0 1 -36 0 z"/>
+      <path d="M23 31 l7 4 M41 31 l-7 4" stroke="var(--teal)"/>
+      <path d="M25 43 v7 M32 43 v8 M39 43 v7" stroke-linecap="round"/>
+    </svg>
+    <h1>MESHDECK<sup style="font-size:.30em;vertical-align:super;letter-spacing:0">™</sup></h1>
+    <p class="sub">La chat che funziona <b>senza internet</b>, <b>senza account</b>, <b>senza tracce</b>.</p>
+    <div class="hooks">
+      <span>Crittografia reale (Noise / X25519 / ChaCha20). Compatibile con bitchat.</span>
+      <span>Nascondi un <b style="color:var(--teal)">file cifrato dentro una foto</b> — solo chi ha il codice lo apre.</span>
+      <span>Backup della tua <b style="color:var(--teal)">seed</b> divisa a soglia (Shamir), 100% offline.</span>
+    </div>
+    <div class="btns" id="download">
+      <a class="btn primary" href="#" data-link="github">SCARICA APK</a>
+      <a class="btn" href="#" data-link="fdroid">F-DROID</a>
+      <a class="btn ghost" href="#" data-link="community">ENTRA NELLA RETE</a>
+    </div>
+    <p class="note">Android. Gratis. Nessun account, nessun numero di telefono.</p>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <div>RETE · <b>BLE MESH</b></div>
+    <div>IDENTITÀ · <b>EFFIMERA</b></div>
+    <div>SERVER · <b>NESSUNO</b></div>
+    <div>TRACCIA · <b>ZERO</b></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">// CAPACITÀ</div>
+    <div class="h2">Privacy che si tocca</div>
+    <p class="lead">Non "promesse di privacy". Funzioni concrete, che girano sul tuo telefono — anche a rete spenta.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">📡</div><h3>Mesh senza rete</h3><p>I messaggi saltano da telefono a telefono via Bluetooth LE. Niente Wi-Fi, niente SIM, niente server da spegnere.</p></div>
+      <div class="card"><div class="ic">🖼️</div><h3>Covert Payload</h3><p>Cifra un file e nascondilo in coda a un'immagine normale. La condividi ovunque; solo chi ha la passphrase lo estrae.</p></div>
+      <div class="card"><div class="ic">🔐</div><h3>Vault a soglia</h3><p>Dividi la tua seed (o un segreto) in N pezzi: ne bastano K per ricomporla. Con meno, non si ottiene nulla. Offline.</p></div>
+      <div class="card"><div class="ic">🕶️</div><h3>Identità effimera</h3><p>Nessun account, nessun numero. L'identità si genera ad ogni avvio. Tasto PANIC per rigenerarla all'istante.</p></div>
+      <div class="card"><div class="ic">🛰️</div><h3>Compatibile bitchat</h3><p>Parla lo stesso protocollo: scambia messaggi con l'app bitchat sugli altri dispositivi vicini.</p></div>
+      <div class="card"><div class="ic">⚡</div><h3>Estetica cyberdeck</h3><p>Boot cinematografico, glitch, HUD. Sembra uscita da un terminale del 2077 — perché la privacy può anche essere bella.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">// AVVIO</div>
+    <div class="h2">In rete in 30 secondi</div>
+    <div class="steps" style="margin-top:24px">
+      <div class="step"><h3>Installa</h3><p>Scarichi l'APK. Nessuna registrazione, nessun permesso invasivo oltre al Bluetooth.</p></div>
+      <div class="step"><h3>Scegli un handle</h3><p>Un nome qualsiasi. Niente email, niente numero. Sei già anonimo.</p></div>
+      <div class="step"><h3>Sei nella mesh</h3><p>Vedi i nodi vicini e chatti. Tutto cifrato, tutto locale, tutto effimero.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">// DOMANDE</div>
+    <div class="h2">FAQ</div>
+    <div style="margin-top:24px">
+      <details><summary>Funziona davvero senza internet?</summary><p>Sì. Usa il Bluetooth Low Energy per creare una rete mesh tra i telefoni vicini. I messaggi rimbalzano di nodo in nodo. Niente rete cellulare, niente Wi-Fi, niente server.</p></details>
+      <details><summary>I miei messaggi sono al sicuro?</summary><p>La crittografia è quella di bitchat (Noise XX, X25519, ChaCha20-Poly1305). L'identità è effimera e non viene salvata su disco. Nessun account collegato a te.</p></details>
+      <details><summary>Cos'è il "Covert Payload"?</summary><p>Cifri un file (ChaCha20-Poly1305, chiave da passphrase via PBKDF2) e lo nascondi dentro un'immagine che resta visualizzabile normalmente. Solo chi riceve la passphrase può estrarlo. L'immagine la condividi con qualsiasi canale.</p></details>
+      <details><summary>È legale / open?</summary><p>È uno strumento di privacy e crittografia, pensato per uso legittimo (giornalismo, attivismo, autodifesa digitale, backup di seed). Il codice è ispezionabile.</p></details>
+      <details><summary>E iOS?</summary><p>In valutazione. Iscriviti alla rete (community) per essere avvisato.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="wrap">
+    <div class="band">
+      <h2>Riprendi il controllo del canale</h2>
+      <p>Gratis. Android. Nessuna traccia.</p>
+      <div class="btns">
+        <a class="btn primary" href="#" data-link="github">SCARICA APK</a>
+        <a class="btn ghost" href="#" data-link="community">ENTRA NELLA RETE</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>MESHDECK™ · mesh cifrata offline · <a href="#" data-link="github">GitHub</a> · <a href="#" data-link="community">Community</a></div>
+    <div style="margin-top:6px">MeshDeck™ è un marchio di fatto del relativo autore. Primo uso: 18/06/2026.</div>
+    <p class="disclaimer">MeshDeck è uno strumento di comunicazione privata e crittografia per usi legittimi. La portata della mesh dipende dal Bluetooth dei dispositivi. La steganografia offre occultamento, non sostituisce la crittografia: la riservatezza è garantita dalla cifratura.</p>
+  </div>
+</footer>
+
+<script>
+  // Centralizza i link: sostituisci questi URL quando li hai.
+  const LINKS = {
+    github: "https://github.com/TUO-UTENTE/meshdeck/releases/latest",
+    fdroid: "https://f-droid.org/",          // quando pubblicato
+    community: "https://t.me/TUO-CANALE"      // Telegram / Nostr
+  };
+  document.querySelectorAll('[data-link]').forEach(a=>{
+    const k=a.getAttribute('data-link'); if(LINKS[k]) a.href=LINKS[k];
+    a.target="_blank"; a.rel="noopener";
+  });
+</script>
+</body>
+</html>
