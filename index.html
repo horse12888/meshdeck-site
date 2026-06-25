@@ -225,9 +225,11 @@
 <script>
   // Centralizza i link: sostituisci questi URL quando li hai.
   const LINKS = {
-    github: "https://github.com/TUO-UTENTE/meshdeck/releases/latest",
-    fdroid: "https://f-droid.org/",          // quando pubblicato
-    community: "https://t.me/TUO-CANALE"      // Telegram / Nostr
+    // Temporaneo: finché l'APK non è pubblicato online, ogni CTA porta al canale
+    // Telegram (dove posti l'APK + annunci). Poi metti gli URL reali di github/fdroid.
+    github: "https://t.me/+K2itDS04oVg0YzY0",
+    fdroid: "https://t.me/+K2itDS04oVg0YzY0",
+    community: "https://t.me/+K2itDS04oVg0YzY0"
   };
   document.querySelectorAll('[data-link]').forEach(a=>{
     const k=a.getAttribute('data-link'); if(LINKS[k]) a.href=LINKS[k];
